@@ -8,13 +8,16 @@ import Border from './Border.astro';
   <div class="footer__inner">
     <div class="footer__sub">
       <p class="caps">Recibe las nuevas cartas por correo</p>
-      <iframe
-        src={`${SUBSTACK_URL}/embed`}
-        title="Suscribirse en Substack"
-        loading="lazy"
-        frameborder="0"
-        scrolling="no"></iframe>
-      <a class="caps footer__fallback" href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noopener">Suscribirse en Substack ↗</a>
+      <!-- Posts to Substack's standard (no-JS) subscribe endpoint; Substack shows its own confirmation -->
+      <form class="subscribe" action={`${SUBSTACK_URL}/api/v1/free?nojs=true`} method="post" target="_blank">
+        <label class="visually-hidden" for="sub-email">Correo electrónico</label>
+        <input id="sub-email" type="email" name="email" placeholder="Tu correo electrónico" autocomplete="email" required />
+        <button class="caps" type="submit">Suscribirse ↗</button>
+      </form>
+      <p class="footer__legal">
+        Al suscribirte aceptas los <a href="https://substack.com/tos" target="_blank" rel="noopener">términos</a> y la
+        <a href="https://substack.com/privacy" target="_blank" rel="noopener">política de privacidad</a> de Substack.
+      </p>
     </div>
     <div class="cols caps">
       {SITE.columns.map((c) => (

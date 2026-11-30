@@ -310,8 +310,44 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .footer { background: var(--ink); color: var(--orange); padding: clamp(56px, 8vw, 100px) 0 24px; }
 .footer__sub { text-align: center; padding: 0 var(--gutter); margin-bottom: clamp(56px, 8vw, 100px); }
 .footer__sub .caps { margin: 0 0 16px; }
-.footer__sub iframe { width: 100%; max-width: 480px; height: 150px; border: 0; background: var(--paper); border-radius: 2px; display: block; margin: 0 auto; }
-.footer__fallback { display: inline-block; margin-top: 14px; text-decoration: underline; text-underline-offset: 3px; font-size: 10px; opacity: 0.8; }
+.subscribe {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  max-width: 560px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--orange);
+}
+.subscribe input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 0;
+  background: transparent;
+  border: 0;
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: clamp(20px, 2vw, 26px);
+  outline: none;
+}
+.subscribe input::placeholder { color: rgba(255, 255, 255, 0.38); font-style: italic; }
+.subscribe button {
+  flex: none;
+  padding: 0 4px 0 20px;
+  color: var(--orange);
+  font-weight: 700;
+  transition: opacity 0.2s;
+}
+.subscribe button:hover { opacity: 0.6; }
+.subscribe:focus-within { border-bottom-color: var(--paper); }
+.footer__legal {
+  max-width: 560px;
+  margin: 14px auto 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+}
+.footer__legal a { text-decoration: underline; text-underline-offset: 2px; }
+.footer__legal a:hover { color: var(--orange); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .footer__logo { display: block; width: calc(100% - 2 * var(--gutter)); height: auto; margin: clamp(28px, 4vw, 48px) var(--gutter) 0; }
 .footer__copy { margin: 18px var(--gutter) 0; font-size: 10px; opacity: 0.7; }
 
