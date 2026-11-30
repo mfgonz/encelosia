@@ -5,14 +5,14 @@ import Footer from '../components/Footer.astro';
 import Logo from '../components/Logo.astro';
 import { SITE, SUBSTACK_URL } from '../config';
 ---
-<Base title="About">
+<Base title="Sobre">
   <header class="hero hero--short">
     <TopBar />
     <div class="hero__mark"><Logo class="hero__logo" /></div>
     <div class="hero__about caps">
       <strong>{SITE.aboutTitle}</strong>
       <p>{SITE.about}</p>
-      <p><a href={`${SUBSTACK_URL}/about`} target="_blank" rel="noopener">More on Substack ↗</a></p>
+      <p><a href={`${SUBSTACK_URL}/about`} target="_blank" rel="noopener">Más en Substack ↗</a></p>
     </div>
   </header>
   <Footer />

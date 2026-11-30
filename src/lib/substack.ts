@@ -1,4 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
+import { parse, type HTMLElement } from 'node-html-parser';
 import { SUBSTACK_URL } from '../config';
 import { samplePosts } from './sample';
 
@@ -16,15 +17,17 @@ export interface Post {
 }
 
 const stripTags = (s: string) =>
-  s.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  decode(s.replace(/<[^>]*>/g, ' ')).replace(/[\u00a0\u034f\u00ad\u200b-\u200d]/g, ' ').replace(/\s+/g, ' ').trim();
 
+const NAMED: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: '\u00a0' };
 const decode = (s: string) =>
-  s
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
+  s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+    if (e[0] === '#') {
+      const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+    }
+    return NAMED[e.toLowerCase()] ?? m;
+  });
 
 const truncate = (s: string, n: number) =>
   s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n)).replace(/[,.;:]$/, '') + '…';
@@ -38,13 +41,94 @@ const text = (v: unknown): string => {
 
 const asArray = <T>(v: T | T[] | undefined): T[] => (v == null ? [] : Array.isArray(v) ? v : [v]);
 
-/** Removes Substack's subscribe/share widgets that don't make sense off-platform. */
-function cleanHtml(html: string): string {
-  return html
-    .replace(/<div class="subscription-widget-wrap[\s\S]*?<\/form>\s*<\/div>\s*<\/div>\s*<\/div>/g, '')
-    .replace(/<p class="button-wrapper"[\s\S]*?<\/p>/g, '')
-    .replace(/<div class="captioned-button-wrap"[\s\S]*?<\/div>\s*<\/div>/g, '')
-    .replace(/<a([^>]*?)href="(https?:\/\/[^"]+)"/g, '<a$1href="$2" rel="noopener"');
+const attrs = (el: HTMLElement): Record<string, any> => {
+  try {
+    return JSON.parse(el.getAttribute('data-attrs') || '{}');
+  } catch {
+    return {};
+  }
+};
+
+/**
+ * Turns Substack's email/web HTML into plain HTML that works off-platform:
+ * drops subscribe/share widgets and UI chrome, and rebuilds embeds that need
+ * Substack's JavaScript (galleries, Spotify, videos).
+ */
+function cleanHtml(html: string, postUrl: string): string {
+  const root = parse(html);
+  const remove = [
+    '.subscription-widget-wrap-editor',
+    '.subscription-widget-wrap',
+    '.captioned-button-wrap',
+    '.image-link-expand',
+    '.pencraft',
+    'form',
+  ];
+  root.querySelectorAll(remove.join(',')).forEach((el) => el.remove());
+
+  // Buttons: keep real links, drop subscribe/share prompts
+  root.querySelectorAll('.button-wrapper').forEach((el) => {
+    const { url = '', text = '' } = attrs(el);
+    if (!url || /\/subscribe|action=share|utm_content=share|\/share\b/.test(url)) el.remove();
+    else el.replaceWith(`<p class="link-button"><a href="${url}">${text || url}</a></p>`);
+  });
+
+  root.querySelectorAll('.mention-wrap').forEach((el) => {
+    const { name = '' } = attrs(el);
+    el.replaceWith(`<span class="mention">${name}</span>`);
+  });
+
+  root.querySelectorAll('.image-gallery-embed').forEach((el) => {
+    const images: { src: string }[] = attrs(el)?.gallery?.images ?? [];
+    const caption = attrs(el)?.gallery?.caption ?? '';
+    if (!images.length) return el.remove();
+    const imgs = images
+      .map((im) => `<img src="${substackImage(im.src, 900)}" alt="" loading="lazy">`)
+      .join('');
+    el.replaceWith(
+      `<figure class="gallery" style="--n:${Math.min(images.length, 3)}"><div>${imgs}</div>${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`,
+    );
+  });
+
+  root.querySelectorAll('.spotify-wrap').forEach((el) => {
+    const { url = '', title = '', subtitle = '' } = attrs(el);
+    const m = url.match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/([A-Za-z0-9]+)/);
+    el.replaceWith(
+      m
+        ? `<div class="embed embed--spotify"><iframe src="https://open.spotify.com/embed/${m[1]}/${m[2]}" loading="lazy" allow="encrypted-media" title="${title}"></iframe></div>`
+        : `<p><a href="${url}">${title} — ${subtitle}</a></p>`,
+    );
+  });
+
+  root.querySelectorAll('.youtube-wrap').forEach((el) => {
+    const { videoId } = attrs(el);
+    if (videoId)
+      el.replaceWith(
+        `<div class="embed embed--video"><iframe src="https://www.youtube-nocookie.com/embed/${videoId}?rel=0" loading="lazy" allow="fullscreen" allowfullscreen title="YouTube"></iframe></div>`,
+      );
+  });
+
+  // Substack-hosted video only plays on Substack
+  root.querySelectorAll('.native-video-embed').forEach((el) => {
+    el.replaceWith(`<p class="link-button"><a href="${postUrl}">Ver el video en Substack ↗</a></p>`);
+  });
+
+  root.querySelectorAll('a[href]').forEach((a) => {
+    a.setAttribute('rel', 'noopener');
+    // the image links just open Substack's lightbox
+    if (a.classList.contains('image-link')) a.removeAttribute('href');
+  });
+  root.querySelectorAll('img').forEach((img) => {
+    img.setAttribute('loading', 'lazy');
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
+    const src = img.getAttribute('src');
+    if (src) img.setAttribute('src', substackImage(src, 1400)!);
+  });
+  // <picture> sources point at the same image in other formats; the <img> is enough
+  root.querySelectorAll('picture source').forEach((el) => el.remove());
+
+  return root.toString();
 }
 
 function firstImage(html: string): string | null {
@@ -90,36 +174,60 @@ export function parseFeed(xml: string): Post[] {
     const url = text(item.link);
     const slug = (url.match(/\/p\/([^/?#]+)/)?.[1] ?? url.split('/').filter(Boolean).pop() ?? '').toLowerCase();
     const raw = text(item['content:encoded']);
-    const html = cleanHtml(raw);
+    const html = cleanHtml(raw, url);
     const subtitle = decode(text(item.description));
     const enclosure = asArray(item.enclosure).find((e: any) => String(e['@_type'] ?? '').startsWith('image'));
     const cover = enclosure?.['@_url'] ?? firstImage(raw);
     return {
       slug,
-      title: decode(text(item.title)),
-      subtitle,
+      title: decode(text(item.title)).trim(),
+      subtitle: subtitle.trim(),
       url,
       date: new Date(text(item.pubDate)),
-      author: decode(text(item['dc:creator'])),
+      author: decode(text(item['dc:creator'])).trim(),
       cover: cover || null,
       categories: asArray(item.category).map((c) => text(c).toLowerCase()).filter(Boolean),
       html,
-      excerpt: truncate(subtitle || stripTags(raw), 140),
+      excerpt: truncate(stripTags(subtitle) || stripTags(raw), 140),
     };
   });
 
   // Unique slugs, newest first
   const seen = new Set<string>();
-  return posts
+  const unique = posts
     .filter((p) => p.slug && !seen.has(p.slug) && seen.add(p.slug))
     .sort((a, b) => +b.date - +a.date);
+  return assignSeries(unique);
+}
+
+/**
+ * Substack's feed has no tags, so recurring title prefixes ("Dominical: …",
+ * "Ahora Mismo: …") become categories, and the prefix moves out of the title.
+ * Everything else is filed under DEFAULT_CATEGORY.
+ */
+const DEFAULT_CATEGORY = 'ensayos';
+function assignSeries(posts: Post[]): Post[] {
+  const prefixOf = (t: string) => t.match(/^([^:]{2,24}):\s+\S/)?.[1].trim();
+  const counts = new Map<string, number>();
+  posts.forEach((p) => {
+    const k = prefixOf(p.title)?.toLowerCase();
+    if (k) counts.set(k, (counts.get(k) ?? 0) + 1);
+  });
+  return posts.map((p) => {
+    if (p.categories.length) return p;
+    const prefix = prefixOf(p.title);
+    if (prefix && (counts.get(prefix.toLowerCase()) ?? 0) >= 2) {
+      return { ...p, categories: [prefix.toLowerCase()], title: p.title.slice(prefix.length + 1).trim() };
+    }
+    return { ...p, categories: [DEFAULT_CATEGORY] };
+  });
 }
 
 export function substackImage(src: string | null, width: number): string | null {
   if (!src) return null;
   // Substack images can be resized through their CDN
   if (src.includes('substackcdn.com/image/fetch/')) {
-    return src.replace(/\/image\/fetch\/[^/]*\//, `/image/fetch/w_${width},c_limit,f_auto,q_auto:good,fl_progressive:steep/`);
+    return src.replace(/\/image\/fetch\/[^/]*\/(?=https?)/, `/image/fetch/w_${width},c_limit,f_auto,q_auto:good,fl_progressive:steep/`);
   }
   if (/substack-post-media\.s3\.amazonaws\.com/.test(src)) {
     return `https://substackcdn.com/image/fetch/w_${width},c_limit,f_auto,q_auto:good,fl_progressive:steep/${encodeURIComponent(src)}`;
@@ -128,4 +236,4 @@ export function substackImage(src: string | null, width: number): string | null 
 }
 
 export const formatDate = (d: Date) =>
-  d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+  d.toLocaleDateString('es-PA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Panama' }).replace('.', '');

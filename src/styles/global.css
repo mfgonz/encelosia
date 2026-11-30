@@ -79,7 +79,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hero {
   background: var(--orange);
   color: var(--ink);
-  padding-bottom: clamp(48px, 8vw, 110px);
+  padding-bottom: clamp(20px, 2.5vw, 32px);
 }
 .hero__mark {
   position: relative;
@@ -329,3 +329,35 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .filters { justify-content: flex-start; gap: 6px 18px; font-size: 14px; }
   .prose { font-size: 16.5px; }
 }
+
+/* ---------- frieze (decorative border) ---------- */
+.frieze {
+  height: var(--frieze-h, clamp(52px, 6vw, 84px));
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: center;
+}
+.frieze--hero { margin: clamp(48px, 7vw, 90px) 0 0; }
+.frieze--end { max-width: 1000px; margin: clamp(64px, 8vw, 100px) auto 0; --frieze-h: 40px; }
+.frieze--footer { margin: calc(-1 * clamp(56px, 8vw, 100px)) 0 clamp(56px, 8vw, 100px); }
+.post__nav { border-top: 0 !important; margin-top: 28px !important; }
+
+/* ---------- Substack embeds inside posts ---------- */
+.prose .gallery { margin: 2.2em 0; }
+.prose .gallery > div { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; }
+.prose .gallery img { width: 100%; height: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
+.prose .embed iframe { width: 100%; border: 0; display: block; }
+.prose .embed--video iframe { aspect-ratio: 16 / 9; height: auto; }
+.prose .embed--spotify iframe { height: 152px; border-radius: 12px; }
+.prose .link-button a {
+  display: inline-block;
+  padding: 10px 16px;
+  background: var(--orange);
+  text-decoration: none;
+  font-stretch: 118%;
+  font-variation-settings: 'wdth' 118;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.prose .mention { font-weight: 600; }
+.prose .image2-inset img { margin: 0 auto; }

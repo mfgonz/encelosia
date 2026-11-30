@@ -17,6 +17,8 @@ Set the publication in `.env` (see `.env.example`) or in `src/config.ts`:
 SUBSTACK_URL=https://encelosia.substack.com
 ```
 
+Behind a corporate/sandbox proxy, Node needs `NODE_USE_ENV_PROXY=1` to reach Substack.
+
 If the feed can't be reached, the site builds with sample posts and shows a notice. Set `REQUIRE_FEED=1` to make the build fail instead (the deploy workflow does this).
 
 ## Customise
@@ -24,7 +26,8 @@ If the feed can't be reached, the site builds with sample posts and shows a noti
 - **Copy** (blurb, the three columns under the logo, about text): `src/config.ts`
 - **Logo**: drop the real wordmark at `public/logo.svg` and it replaces the type-drawn stand-in everywhere. Use `fill="currentColor"` in the SVG so it turns orange in the footer.
 - **Colours, type, grid**: `src/styles/global.css`
-- **Categories**: the filter tabs come from each post's `<category>` tags in the feed. They only appear when there are at least two.
+- **Categories**: Substack's feed has no tags, so recurring title prefixes (`Dominical: …`, `Ahora Mismo: …`) become filter tabs and everything else is filed under *ensayos*. See `assignSeries` in `src/lib/substack.ts`.
+- **Frieze**: the spiral border is drawn in code in `src/lib/border.ts` (colour, thickness, spacing). Use `<Border color="…" />` anywhere.
 
 ## Deploy
 

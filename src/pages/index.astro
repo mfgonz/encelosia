@@ -4,6 +4,7 @@ import Logo from '../components/Logo.astro';
 import TopBar from '../components/TopBar.astro';
 import Footer from '../components/Footer.astro';
 import PostCard from '../components/PostCard.astro';
+import Border from '../components/Border.astro';
 import { SITE } from '../config';
 import { getPosts, substackImage, formatDate } from '../lib/substack';
 
@@ -35,7 +36,7 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
           {latestImg && <img src={latestImg} alt="" />}
         </figure>
         <p class="caps hero__caption">
-          <span>Latest — {latest.title}</span>
+          <span>Lo último — {latest.title}</span>
           <span>({formatDate(latest.date)})</span>
         </p>
       </a>
@@ -45,23 +46,24 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
       <strong>{SITE.aboutTitle}</strong>
       <p>{SITE.about}</p>
     </div>
+    <Border class="frieze--hero" color="#a9472a" />
   </header>
 
   <main class="journal" id="journal">
     {source === 'sample' && (
-      <p class="notice caps">Showing sample posts. The Substack feed could not be reached when this was built.</p>
+      <p class="notice caps">Mostrando posts de ejemplo: no se pudo leer el feed de Substack al construir el sitio.</p>
     )}
     <div class="journal__head">
       <div>
-        <p class="caps dot">Journal</p>
-        <h2 class="journal__title">All Entries</h2>
+        <p class="caps dot">Diario</p>
+        <h2 class="journal__title">Todas las entradas</h2>
       </div>
-      <p class="journal__intro">Every letter published on Substack, gathered in one place. New entries appear here automatically.</p>
+      <p class="journal__intro">Cada carta publicada en Substack, reunida en un solo lugar. Las nuevas entradas aparecen aquí automáticamente.</p>
     </div>
 
     {categories.length > 1 && (
       <div class="filters" role="tablist">
-        <button class="is-active" data-filter="all">all</button>
+        <button class="is-active" data-filter="all">todo</button>
         {categories.map((c) => <button data-filter={c}>{c}</button>)}
       </div>
     )}

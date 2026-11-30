@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import TopBar from '../../components/TopBar.astro';
 import Footer from '../../components/Footer.astro';
+import Border from '../../components/Border.astro';
 import { getPosts, substackImage, formatDate, type Post } from '../../lib/substack';
 
 export async function getStaticPaths() {
@@ -28,9 +29,9 @@ const bodyHasCover = post.cover ? post.html.slice(0, 2000).includes(post.cover.s
       {post.subtitle && <p class="post-hero__sub">{post.subtitle}</p>}
     </div>
     <div class="cols caps">
-      <div><strong>Published</strong><span>{formatDate(post.date)}</span></div>
-      <div><strong>Written by</strong><span>{post.author || '—'}</span></div>
-      <div><strong>Read on</strong>{post.url !== '#' ? <a href={post.url} target="_blank" rel="noopener">Substack ↗</a> : <span>Substack</span>}</div>
+      <div><strong>Publicado</strong><span>{formatDate(post.date)}</span></div>
+      <div><strong>Escrito por</strong><span>{post.author || '—'}</span></div>
+      <div><strong>Leer en</strong>{post.url !== '#' ? <a href={post.url} target="_blank" rel="noopener">Substack ↗</a> : <span>Substack</span>}</div>
     </div>
   </header>
 
@@ -40,9 +41,10 @@ const bodyHasCover = post.cover ? post.html.slice(0, 2000).includes(post.cover.s
     )}
     <article class="prose" set:html={post.html} />
 
+    <Border class="frieze--end" />
     <nav class="post__nav caps">
-      {older ? <a href={`${base}/posts/${older.slug}/`}><small>← Previous</small>{older.title}</a> : <span />}
-      {newer ? <a class="next" href={`${base}/posts/${newer.slug}/`}><small>Next →</small>{newer.title}</a> : <span />}
+      {older ? <a href={`${base}/posts/${older.slug}/`}><small>← Anterior</small>{older.title}</a> : <span />}
+      {newer ? <a class="next" href={`${base}/posts/${newer.slug}/`}><small>Siguiente →</small>{newer.title}</a> : <span />}
     </nav>
   </main>
 

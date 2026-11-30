@@ -6,11 +6,11 @@ const { showMark = false } = Astro.props;
 ---
 <nav class="topbar caps">
   <div class="topbar__left">
-    <a href={`${base}/#journal`}>Journal</a>
-    <a href={`${base}/about/`}>About</a>
+    <a href={`${base}/#journal`}>Diario</a>
+    <a href={`${base}/about/`}>Sobre</a>
   </div>
-  {showMark ? <a class="topbar__mark" href={`${base}/`} aria-label="Home"><Logo /></a> : <span />}
+  {showMark ? <a class="topbar__mark" href={`${base}/`} aria-label="Inicio"><Logo /></a> : <span />}
   <div class="topbar__right">
-    <a href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noopener">Subscribe ↗</a>
+    <a href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noopener">Suscribirse ↗</a>
   </div>
 </nav>

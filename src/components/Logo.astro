@@ -2,7 +2,7 @@
 // Wordmark. To use the real logo, drop an SVG at public/logo.svg and it will be used instead.
 import fs from 'node:fs';
 const hasSvg = fs.existsSync('public/logo.svg');
-const { class: cls = '', label = 'Celosia' } = Astro.props;
+const { class: cls = '', label = 'Celosía' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 {hasSvg ? (
