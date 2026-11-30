@@ -572,16 +572,16 @@ a:hover .arrow--back { transform: translateX(-4px); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .js .hero__mark,
   .js .hero__mark .hero__logo,
   .js [data-reveal],
   .js [data-reveal].is-shown,
   .js .hero__blurb, .js .hero__cols,
-  .js .hero__mark .hero__logo,
   .card.is-entering {
     animation: none !important;
-    -webkit-mask-image: none;
-    mask-image: none;
-    clip-path: none;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    clip-path: none !important;
   }
   .js .card__media[data-reveal] img,
   .card a:hover .card__media img,
