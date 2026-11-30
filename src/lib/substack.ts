@@ -143,26 +143,43 @@ export function getPosts() {
   return cache;
 }
 
+// Copy of the feed kept in the repo, used when the live feed can't be fetched
+// (Substack refuses requests from some cloud/CI networks).
+const SNAPSHOT = 'data/feed.xml';
+
 async function load(): Promise<{ posts: Post[]; source: 'substack' | 'sample' }> {
   const feedUrl = `${SUBSTACK_URL}/feed`;
+  const errors: string[] = [];
+
   try {
     const res = await fetch(feedUrl, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; static-site-builder)' },
+      headers: { 'User-Agent': 'celosia-site/1.0 (+https://github.com/mfgonz/encelosia)' },
       signal: AbortSignal.timeout(20_000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const xml = await res.text();
-    const posts = parseFeed(xml);
+    const posts = parseFeed(await res.text());
     if (!posts.length) throw new Error('feed had no items');
     console.log(`[substack] loaded ${posts.length} posts from ${feedUrl}`);
     return { posts, source: 'substack' };
   } catch (err) {
-    if (process.env.REQUIRE_FEED === '1') {
-      throw new Error(`[substack] could not load ${feedUrl}: ${(err as Error).message}`);
-    }
-    console.warn(`[substack] could not load ${feedUrl} (${(err as Error).message}); using sample posts`);
-    return { posts: samplePosts, source: 'sample' };
+    errors.push(`${feedUrl}: ${(err as Error).message}`);
   }
+
+  try {
+    const fs = await import('node:fs');
+    const posts = parseFeed(fs.readFileSync(SNAPSHOT, 'utf8'));
+    if (!posts.length) throw new Error('snapshot had no items');
+    console.warn(`[substack] live feed unavailable (${errors[0]}); loaded ${posts.length} posts from ${SNAPSHOT}`);
+    return { posts, source: 'substack' };
+  } catch (err) {
+    errors.push(`${SNAPSHOT}: ${(err as Error).message}`);
+  }
+
+  if (process.env.REQUIRE_FEED === '1') {
+    throw new Error(`[substack] no feed available — ${errors.join('; ')}`);
+  }
+  console.warn(`[substack] no feed available (${errors.join('; ')}); using sample posts`);
+  return { posts: samplePosts, source: 'sample' };
 }
 
 export function parseFeed(xml: string): Post[] {

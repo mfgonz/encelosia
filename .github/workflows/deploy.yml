@@ -27,6 +27,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Refresh the repo's feed snapshot. If Substack refuses this network, the build
+      # uses the committed data/feed.xml instead (and says so in the log).
+      - name: Refresh Substack feed
+        env:
+          SUBSTACK_URL: ${{ vars.SUBSTACK_URL || 'https://encelosia.substack.com' }}
+        run: |
+          code=$(curl -sS -o /tmp/feed.xml -w '%{http_code}' --retry 2 "$SUBSTACK_URL/feed" || true)
+          echo "Substack responded HTTP $code"
+          if [ "$code" = "200" ] && grep -q '<item>' /tmp/feed.xml; then
+            mv /tmp/feed.xml data/feed.xml
+            echo "Feed refreshed"
+          else
+            echo "::warning::Substack returned HTTP $code; building from the committed snapshot"
+          fi
       - id: pages
         uses: actions/configure-pages@v5
       - run: npm run build
