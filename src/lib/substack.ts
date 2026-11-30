@@ -69,7 +69,7 @@ function cleanHtml(html: string, postUrl: string): string {
   // Buttons: keep real links, drop subscribe/share prompts
   root.querySelectorAll('.button-wrapper').forEach((el) => {
     const { url = '', text = '' } = attrs(el);
-    if (!url || /\/subscribe|action=share|utm_content=share|\/share\b/.test(url)) el.remove();
+    if (!url || /\/subscribe|action=share|utm_content=share|\/share\b|\/comments\b|[?&]comments=/.test(url)) el.remove();
     else el.replaceWith(`<p class="link-button"><a href="${url}">${text || url}</a></p>`);
   });
 

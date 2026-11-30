@@ -31,20 +31,20 @@ const bodyHasCover = post.cover ? post.html.slice(0, 2000).includes(post.cover.s
     <div class="cols caps">
       <div><strong>Publicado</strong><span>{formatDate(post.date)}</span></div>
       <div><strong>Escrito por</strong><span>{post.author || '—'}</span></div>
-      <div><strong>Leer en</strong>{post.url !== '#' ? <a href={post.url} target="_blank" rel="noopener">Substack ↗</a> : <span>Substack</span>}</div>
+      <div><strong>Leer en</strong>{post.url !== '#' ? <a href={post.url} target="_blank" rel="noopener">Substack&nbsp;<span class="arrow">↗</span></a> : <span>Substack</span>}</div>
     </div>
   </header>
 
   <main class="post">
     {cover && !bodyHasCover && (
-      <figure class="post__cover"><img src={cover} alt="" /></figure>
+      <figure class="post__cover" style={`view-transition-name:p-${post.slug}`}><img src={cover} alt="" /></figure>
     )}
     <article class="prose" set:html={post.html} />
 
     <Border class="frieze--end" />
     <nav class="post__nav caps">
-      {older ? <a href={`${base}/posts/${older.slug}/`}><small>← Anterior</small>{older.title}</a> : <span />}
-      {newer ? <a class="next" href={`${base}/posts/${newer.slug}/`}><small>Siguiente →</small>{newer.title}</a> : <span />}
+      {older ? <a href={`${base}/posts/${older.slug}/`}><small><span class="arrow arrow--back">←</span> Anterior</small>{older.title}</a> : <span />}
+      {newer ? <a class="next" href={`${base}/posts/${newer.slug}/`}><small>Siguiente <span class="arrow arrow--fwd">→</span></small>{newer.title}</a> : <span />}
     </nav>
   </main>
 

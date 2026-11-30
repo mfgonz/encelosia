@@ -463,3 +463,117 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .empty__text { margin: 14px 0 28px; font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--muted); }
 .empty__link { display: inline-block; padding: 12px 20px; background: var(--orange); font-weight: 700; transition: opacity 0.2s; }
 .empty__link:hover { opacity: 0.75; }
+
+/* ---------- motion ----------
+   (The slat gradient is written out on each element: a var() inside a custom
+   property would freeze --slat at its :root value and nothing would move.)
+   One idea, carried through the site: a celosía filters light through slats.
+   Things open by their slats widening until the image is whole. Content is
+   always visible without scripts (the .js class gates every hidden start). */
+@property --slat {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 14px;
+}
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slats-open {
+  from { --slat: 0px; }
+  to { --slat: 14px; }
+}
+@keyframes settle {
+  from { transform: translateY(22px); }
+  to { transform: none; }
+}
+@keyframes lay-down {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Focal moment: the wordmark opens through the slats and settles onto its baseline.
+   The mark gets extra room on top so the raised Í is inside the masked box. */
+.hero__mark {
+  padding-top: calc(clamp(18px, 3vw, 36px) + 8vw);
+  margin-top: -8vw;
+}
+.js .hero__mark .hero__logo {
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 var(--slat), transparent var(--slat) 14px);
+  mask-image: repeating-linear-gradient(to bottom, #000 0 var(--slat), transparent var(--slat) 14px);
+  animation: slats-open 1100ms var(--ease-out) 80ms both, settle 1100ms var(--ease-out) 80ms both;
+}
+.js .hero__mark .hero__logo { -webkit-mask-size: 100% 100%; }
+/* The small print under the poster follows once the name is set */
+.js .hero__blurb,
+.js .hero__cols { animation: rise-in 600ms var(--ease-out) 650ms both; }
+
+/* Photos and the footer wordmark open the same way when they reach the screen */
+.js .card__media[data-reveal],
+.js .hero__frame[data-reveal],
+.js .footer__mark[data-reveal] {
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 var(--slat), transparent var(--slat) 14px);
+  mask-image: repeating-linear-gradient(to bottom, #000 0 var(--slat), transparent var(--slat) 14px);
+  --slat: 0px;
+}
+.js .footer__mark[data-reveal] { padding-top: 8vw; margin-top: -8vw; }
+.js [data-reveal].is-shown:is(.card__media, .hero__frame, .footer__mark) {
+  animation: slats-open 900ms var(--ease-out) var(--delay, 0ms) both;
+}
+.js .card__media[data-reveal] img { transform: scale(1.06); }
+.js .card__media.is-shown img { transform: none; transition: transform 1400ms var(--ease-out) var(--delay, 0ms), filter 0.6s ease; }
+.js .card a:hover .card__media.is-shown img { transform: scale(1.04); transition: transform 0.9s var(--ease-out), filter 0.4s; }
+
+/* The frieze is laid down left to right, like a ribbon */
+.js .frieze[data-reveal] { clip-path: inset(0 100% 0 0); }
+.js .frieze[data-reveal].is-shown { animation: lay-down 1300ms var(--ease-out) var(--delay, 0ms) both; }
+
+/* Filters: the underline draws from the left instead of blinking on */
+.filters button { position: relative; border-bottom: 0; }
+.filters button::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 6px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms var(--ease-out);
+}
+.filters button[aria-pressed='true']::after { transform: scaleX(1); }
+.filters button:hover::after { transform: scaleX(0.35); }
+.filters button[aria-pressed='true']:hover::after { transform: scaleX(1); }
+/* Cards that come back after filtering open again, briefly */
+.js .grid .card:not([hidden]) { animation: rise-in 420ms var(--ease-out) both; }
+
+/* Links that point away: the arrow leans out on hover */
+.arrow { display: inline-block; transition: transform 250ms var(--ease-out); }
+a:hover .arrow, button:hover .arrow { transform: translate(2px, -2px); }
+a:hover .arrow--fwd { transform: translateX(4px); }
+a:hover .arrow--back { transform: translateX(-4px); }
+
+/* Page to page: the photo you clicked travels into the post's cover */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 280ms; }
+::view-transition-group(*) { animation-duration: 520ms; animation-timing-function: var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .hero__mark .hero__logo,
+  .js [data-reveal],
+  .js [data-reveal].is-shown,
+  .js .hero__blurb, .js .hero__cols,
+  .js .grid .card:not([hidden]) {
+    animation: none !important;
+    -webkit-mask-image: none;
+    mask-image: none;
+    clip-path: none;
+  }
+  .js .card__media[data-reveal] img { transform: none; }
+  .arrow, .filters button::after { transition: none; }
+  /* Keep the gentle crossfade between pages, drop the travelling photo */
+  ::view-transition-group(*) { animation-duration: 0s; }
+}

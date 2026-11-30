@@ -3,4 +3,4 @@ import { borderUri } from '../lib/border';
 interface Props { color?: string; class?: string }
 const { color = '#111111', class: cls = '' } = Astro.props;
 ---
-<div class={`frieze ${cls}`} style={`background-image:${borderUri(color)}`} role="presentation"></div>
+<div class={`frieze ${cls}`} style={`background-image:${borderUri(color)}`} role="presentation" data-reveal></div>

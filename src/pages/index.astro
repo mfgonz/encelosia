@@ -32,7 +32,7 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
 
     {latest && (
       <a class="hero__feature" href={`${base}/posts/${latest.slug}/`}>
-        <figure class="hero__frame" style={!latestImg ? 'background:#5c5c5c' : undefined}>
+        <figure class="hero__frame" data-reveal style={[!latestImg && 'background:#5c5c5c', `view-transition-name:p-${latest.slug}`].filter(Boolean).join(';')}>
           {latestImg && <img src={latestImg} alt="" />}
         </figure>
         <p class="caps hero__caption">
@@ -75,7 +75,7 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
       <div class="empty">
         <p class="empty__title">La primera carta llega pronto.</p>
         <p class="empty__text">Suscríbete para recibirla en tu correo el día que se publique.</p>
-        <a class="caps empty__link" href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noopener">Suscribirse ↗</a>
+        <a class="caps empty__link" href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noopener">Suscribirse&nbsp;<span class="arrow">↗</span></a>
       </div>
     )}
   </main>

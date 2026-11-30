@@ -11,6 +11,6 @@ const { showMark = false } = Astro.props;
   </div>
   {showMark ? <a class="topbar__mark" href={`${base}/`} aria-label="Inicio"><Logo /></a> : <span />}
   <div class="topbar__right">
-    <a href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noopener">Suscribirse ↗</a>
+    <a href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noopener">Suscribirse&nbsp;<span class="arrow">↗</span></a>
   </div>
 </nav>

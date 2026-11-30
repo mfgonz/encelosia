@@ -10,7 +10,7 @@ import Logo from './Logo.astro';
       <form class="subscribe" action={`${SUBSTACK_URL}/api/v1/free?nojs=true`} method="post" target="_blank">
         <label class="visually-hidden" for="sub-email">Correo electrónico</label>
         <input id="sub-email" type="email" name="email" placeholder="Tu correo electrónico" autocomplete="email" required />
-        <button class="caps" type="submit">Suscribirse ↗</button>
+        <button class="caps" type="submit">Suscribirse&nbsp;<span class="arrow">↗</span></button>
       </form>
       <p class="footer__legal">
         Al suscribirte aceptas los <a href="https://substack.com/tos" target="_blank" rel="noopener">términos</a> y la
@@ -25,7 +25,7 @@ import Logo from './Logo.astro';
         </div>
       ))}
     </div>
-    <Logo class="footer__logo" />
+    <div class="footer__mark" data-reveal><Logo class="footer__logo" /></div>
     <p class="caps footer__copy">© {new Date().getFullYear()} {SITE.name}. Publicado en Substack.</p>
   </div>
 </footer>
