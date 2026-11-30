@@ -1,0 +1,21 @@
+---
+// Wordmark. To use the real logo, drop an SVG at public/logo.svg and it will be used instead.
+import fs from 'node:fs';
+const hasSvg = fs.existsSync('public/logo.svg');
+const { class: cls = '', label = 'Celosia' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+{hasSvg ? (
+  <img class={`logo ${cls}`} src={`${base}/logo.svg`} alt={label} />
+) : (
+  <svg class={`logo ${cls}`} viewBox="0 0 1000 330" overflow="visible" role="img" aria-label={label}>
+    <text
+      x="0" y="318"
+      textLength="1000" lengthAdjust="spacingAndGlyphs"
+      rotate="-1.5 1 -0.5 0 1.5 -3 1.5"
+      font-family="Anton, 'Bebas Neue', Impact, sans-serif"
+      font-size="320"
+      fill="currentColor"
+    ><tspan>C</tspan><tspan dy="-4">E</tspan><tspan dy="6">L</tspan><tspan dy="-3">O</tspan><tspan dy="3">S</tspan><tspan dx="18" dy="-12">í</tspan><tspan dx="10" dy="10">A</tspan></text>
+  </svg>
+)}

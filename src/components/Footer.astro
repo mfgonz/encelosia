@@ -1,0 +1,28 @@
+---
+import { SITE, SUBSTACK_URL } from '../config';
+import Logo from './Logo.astro';
+---
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__sub">
+      <p class="caps">Receive new letters by email</p>
+      <iframe
+        src={`${SUBSTACK_URL}/embed`}
+        title="Subscribe on Substack"
+        loading="lazy"
+        frameborder="0"
+        scrolling="no"></iframe>
+      <a class="caps footer__fallback" href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noopener">Subscribe on Substack ↗</a>
+    </div>
+    <div class="cols caps">
+      {SITE.columns.map((c) => (
+        <div>
+          <strong>{c.label}</strong>
+          {c.value && (c.href ? <a href={c.href} target="_blank" rel="noopener">{c.value}</a> : <span>{c.value}</span>)}
+        </div>
+      ))}
+    </div>
+    <Logo class="footer__logo" />
+    <p class="caps footer__copy">© {new Date().getFullYear()} {SITE.name}. Published on Substack.</p>
+  </div>
+</footer>

@@ -1,0 +1,25 @@
+---
+import type { Post } from '../lib/substack';
+import { substackImage, formatDate } from '../lib/substack';
+interface Props { post: Post; index: number }
+const { post, index } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const img = substackImage(post.cover, 1200);
+// Placeholder tones for posts without a cover image
+const tones = ['#c9b9a3', '#8f7f6a', '#d8cdb9', '#6d6a55', '#b39c84', '#a7a48e'];
+---
+<article class="card" data-cats={post.categories.join(' ')} data-slot={index % 10}>
+  <a href={`${base}/posts/${post.slug}/`}>
+    <div class="card__media" style={!img ? `background:${tones[index % tones.length]}` : undefined}>
+      {img ? <img src={img} alt="" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" /> : <span class="card__ph">{post.title.slice(0, 1)}</span>}
+    </div>
+    <div class="card__meta">
+      {post.categories[0] && <p class="card__cat caps">{post.categories[0]}</p>}
+      <div class="card__row">
+        <h3 class="card__title caps">{post.title}</h3>
+        <time class="card__date" datetime={post.date.toISOString()}>({formatDate(post.date)})</time>
+      </div>
+      <p class="card__excerpt">{post.excerpt} <span aria-hidden="true">→</span></p>
+    </div>
+  </a>
+</article>

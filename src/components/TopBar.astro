@@ -1,0 +1,16 @@
+---
+import { SUBSTACK_URL } from '../config';
+import Logo from './Logo.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { showMark = false } = Astro.props;
+---
+<nav class="topbar caps">
+  <div class="topbar__left">
+    <a href={`${base}/#journal`}>Journal</a>
+    <a href={`${base}/about/`}>About</a>
+  </div>
+  {showMark ? <a class="topbar__mark" href={`${base}/`} aria-label="Home"><Logo /></a> : <span />}
+  <div class="topbar__right">
+    <a href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noopener">Subscribe ↗</a>
+  </div>
+</nav>

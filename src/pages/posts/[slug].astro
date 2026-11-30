@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import TopBar from '../../components/TopBar.astro';
+import Footer from '../../components/Footer.astro';
+import { getPosts, substackImage, formatDate, type Post } from '../../lib/substack';
+
+export async function getStaticPaths() {
+  const { posts } = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: { post, newer: posts[i - 1] ?? null, older: posts[i + 1] ?? null },
+  }));
+}
+
+interface Props { post: Post; newer: Post | null; older: Post | null }
+const { post, newer, older } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const cover = substackImage(post.cover, 1600);
+// Avoid showing the cover twice when the post body starts with the same image
+const bodyHasCover = post.cover ? post.html.slice(0, 2000).includes(post.cover.split('/').pop()!.slice(0, 30)) : false;
+---
+<Base title={post.title} description={post.excerpt} image={cover}>
+  <header class="post-hero">
+    <TopBar showMark />
+    <div class="post-hero__inner">
+      {post.categories[0] && <p class="caps dot">{post.categories[0]}</p>}
+      <h1 class="post-hero__title">{post.title}</h1>
+      {post.subtitle && <p class="post-hero__sub">{post.subtitle}</p>}
+    </div>
+    <div class="cols caps">
+      <div><strong>Published</strong><span>{formatDate(post.date)}</span></div>
+      <div><strong>Written by</strong><span>{post.author || '—'}</span></div>
+      <div><strong>Read on</strong>{post.url !== '#' ? <a href={post.url} target="_blank" rel="noopener">Substack ↗</a> : <span>Substack</span>}</div>
+    </div>
+  </header>
+
+  <main class="post">
+    {cover && !bodyHasCover && (
+      <figure class="post__cover"><img src={cover} alt="" /></figure>
+    )}
+    <article class="prose" set:html={post.html} />
+
+    <nav class="post__nav caps">
+      {older ? <a href={`${base}/posts/${older.slug}/`}><small>← Previous</small>{older.title}</a> : <span />}
+      {newer ? <a class="next" href={`${base}/posts/${newer.slug}/`}><small>Next →</small>{newer.title}</a> : <span />}
+    </nav>
+  </main>
+
+  <Footer />
+</Base>
