@@ -5,13 +5,16 @@ export const SUBSTACK_URL = (
   'https://encelosia.substack.com'
 ).replace(/\/$/, '');
 
+// Only posts published AFTER this moment appear on the site. Older Substack posts stay on
+// Substack but are hidden here. Set to null to show everything.
+export const SHOW_POSTS_AFTER: string | null = '2026-11-01T17:22:45Z';
+
 export const SITE = {
   name: 'Celosía',
   lang: 'es',
   description: 'Mi filtro del mundo desde Panamá: ensayo, cultura y espacio.',
   // Tiny caps blurb tucked under the wordmark
-  blurb:
-    'Celosía — mi filtro del mundo desde Panamá: ensayo, cultura y espacio. Aquí escribo cada dos miércoles sobre lo que me mueve, me confunde y eventualmente encuentro cómo nombrar.',
+  blurb: 'Celosía — mi filtro del mundo desde Panamá: ensayo, cultura y espacio.',
   // The three columns under the wordmark
   columns: [
     { label: 'Substack', value: SUBSTACK_URL.replace(/^https?:\/\//, ''), href: SUBSTACK_URL },
@@ -20,5 +23,5 @@ export const SITE = {
   ],
   aboutTitle: 'Sobre Celosía',
   about:
-    'Celosía es mi filtro del mundo desde Panamá: ensayo, cultura y espacio. Aquí escribo cada dos miércoles sobre lo que me mueve, me confunde y eventualmente encuentro cómo nombrar.',
+    'Aquí escribo cada dos miércoles sobre lo que me mueve, me confunde y eventualmente encuentro cómo nombrar.',
 };

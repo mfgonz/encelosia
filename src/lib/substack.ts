@@ -1,6 +1,6 @@
 import { XMLParser } from 'fast-xml-parser';
 import { parse, type HTMLElement } from 'node-html-parser';
-import { SUBSTACK_URL } from '../config';
+import { SUBSTACK_URL, SHOW_POSTS_AFTER } from '../config';
 import { samplePosts } from './sample';
 
 export interface Post {
@@ -139,7 +139,13 @@ function firstImage(html: string): string | null {
 let cache: Promise<{ posts: Post[]; source: 'substack' | 'sample' }> | null = null;
 
 export function getPosts() {
-  cache ??= load();
+  cache ??= load().then(({ posts, source }) => {
+    if (source !== 'substack' || !SHOW_POSTS_AFTER) return { posts, source };
+    const cutoff = new Date(SHOW_POSTS_AFTER);
+    const visible = posts.filter((p) => p.date > cutoff);
+    console.log(`[substack] showing ${visible.length} of ${posts.length} posts (published after ${SHOW_POSTS_AFTER})`);
+    return { posts: visible, source };
+  });
   return cache;
 }
 

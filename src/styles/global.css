@@ -90,16 +90,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hero__logo { width: 100%; height: auto; display: block; position: relative; z-index: 1; }
 /* Tiny centered blurb tucked behind the bottom of the wordmark, as on the poster */
 .hero__blurb {
-  position: absolute;
-  left: 50%;
-  bottom: -0.2em;
-  transform: translateX(-50%);
-  width: min(78%, 900px);
-  margin: 0;
+  width: min(82%, 920px);
+  margin: clamp(14px, 1.8vw, 24px) auto 0;
   text-align: center;
-  font-size: clamp(8px, 0.95vw, 12px);
-  line-height: 1.25;
-  z-index: 0;
+  font-size: clamp(9px, 0.95vw, 12px);
+  line-height: 1.35;
 }
 .hero__cols { margin-top: clamp(14px, 2vw, 26px); }
 
@@ -367,7 +362,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .cols { grid-template-columns: 1fr 1fr; row-gap: 14px; }
   .cols > div:nth-child(2) { order: 3; grid-column: 1 / -1; text-align: center; }
   .cols > div:nth-child(3) { text-align: right; }
-  .hero__blurb { display: none; }
+  .hero__blurb { width: 100%; }
   .hero__feature { width: 78vw; }
   .journal__head { grid-template-columns: 1fr; }
   .grid { grid-template-columns: 1fr; row-gap: 48px; }
@@ -387,7 +382,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .frieze--hero { margin: clamp(48px, 7vw, 90px) 0 0; }
 .frieze--end { max-width: 1000px; margin: clamp(64px, 8vw, 100px) auto 0; --frieze-h: 40px; }
-.frieze--footer { margin: calc(-1 * clamp(56px, 8vw, 100px)) 0 clamp(56px, 8vw, 100px); }
 .post__nav { border-top: 0 !important; margin-top: 28px !important; }
 
 /* ---------- Substack embeds inside posts ---------- */
@@ -425,3 +419,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (hover: none) {
   .prose img, .post__cover img { filter: none; }
 }
+
+/* ---------- empty journal ---------- */
+.empty {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 80px) 0 clamp(20px, 3vw, 40px);
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+.empty__title { margin: 0; font-family: var(--serif); font-size: clamp(30px, 3.6vw, 48px); line-height: 1.1; letter-spacing: -0.015em; }
+.empty__text { margin: 14px 0 28px; font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--muted); }
+.empty__link { display: inline-block; padding: 12px 20px; background: var(--orange); font-weight: 700; transition: opacity 0.2s; }
+.empty__link:hover { opacity: 0.75; }

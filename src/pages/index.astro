@@ -5,7 +5,7 @@ import TopBar from '../components/TopBar.astro';
 import Footer from '../components/Footer.astro';
 import PostCard from '../components/PostCard.astro';
 import Border from '../components/Border.astro';
-import { SITE } from '../config';
+import { SITE, SUBSTACK_URL } from '../config';
 import { getPosts, substackImage, formatDate } from '../lib/substack';
 
 const { posts, source } = await getPosts();
@@ -18,8 +18,8 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
   <header class="hero">
     <TopBar />
     <div class="hero__mark">
-      <p class="hero__blurb caps">{SITE.blurb}</p>
       <Logo class="hero__logo" />
+      <p class="hero__blurb caps">{SITE.blurb}</p>
     </div>
     <div class="cols caps hero__cols">
       {SITE.columns.map((c) => (
@@ -68,16 +68,24 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
       </div>
     )}
 
-    <div class="grid" id="grid">
-      {posts.map((post, i) => <PostCard post={post} index={i} />)}
-    </div>
+    {posts.length ? (
+      <div class="grid" id="grid">
+        {posts.map((post, i) => <PostCard post={post} index={i} />)}
+      </div>
+    ) : (
+      <div class="empty">
+        <p class="empty__title">La primera carta llega pronto.</p>
+        <p class="empty__text">Suscríbete para recibirla en tu correo el día que se publique.</p>
+        <a class="caps empty__link" href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noopener">Suscribirse ↗</a>
+      </div>
+    )}
   </main>
 
   <Footer />
 
   <script>
     const grid = document.getElementById('grid');
-    const cards = [...grid!.querySelectorAll<HTMLElement>('.card')];
+    const cards = grid ? [...grid.querySelectorAll<HTMLElement>('.card')] : [];
     const layout = () => {
       cards.filter((c) => !c.hidden).forEach((c, i) => (c.dataset.slot = String(i % 10)));
     };
