@@ -87,12 +87,15 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
     const cards = grid ? [...grid.querySelectorAll<HTMLElement>('.card')] : [];
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filters button')];
     const status = document.getElementById('filter-status');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // The newest post is already the hero feature, so the full list starts with the next one
     const apply = (f: string) => {
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
       cards.forEach((c) => {
+        const wasHidden = c.hidden;
         c.hidden = f === 'all' ? c.dataset.featured === 'true' : !c.dataset.cats!.split('|').includes(f);
+        if (wasHidden && !c.hidden && !still) c.classList.add('is-entering');
       });
       cards.filter((c) => !c.hidden).forEach((c, i) => (c.dataset.slot = String(i % 10)));
       if (status) {

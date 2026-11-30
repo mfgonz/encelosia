@@ -488,7 +488,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 @keyframes lay-down {
   from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(-2px); }
 }
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(10px); }
@@ -501,15 +501,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   padding-top: calc(clamp(18px, 3vw, 36px) + 8vw);
   margin-top: -8vw;
 }
-.js .hero__mark .hero__logo {
+.js .hero__mark {
   -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 var(--slat), transparent var(--slat) 14px);
   mask-image: repeating-linear-gradient(to bottom, #000 0 var(--slat), transparent var(--slat) 14px);
-  animation: slats-open 1100ms var(--ease-out) 80ms both, settle 1100ms var(--ease-out) 80ms both;
+  animation: slats-open 900ms var(--ease-out) 60ms both;
 }
-.js .hero__mark .hero__logo { -webkit-mask-size: 100% 100%; }
+.js .hero__mark .hero__logo { animation: settle 900ms var(--ease-out) 60ms both; }
 /* The small print under the poster follows once the name is set */
 .js .hero__blurb,
-.js .hero__cols { animation: rise-in 600ms var(--ease-out) 650ms both; }
+.js .hero__cols { animation: rise-in 500ms var(--ease-out) 420ms both; }
 
 /* Photos and the footer wordmark open the same way when they reach the screen */
 .js .card__media[data-reveal],
@@ -546,14 +546,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .filters button[aria-pressed='true']::after { transform: scaleX(1); }
 .filters button:hover::after { transform: scaleX(0.35); }
 .filters button[aria-pressed='true']:hover::after { transform: scaleX(1); }
-/* Cards that come back after filtering open again, briefly */
-.js .grid .card:not([hidden]) { animation: rise-in 420ms var(--ease-out) both; }
+/* Cards that come back after filtering rise in, briefly (the script adds the class) */
+.card.is-entering { animation: rise-in 380ms var(--ease-out) both; }
 
 /* Links that point away: the arrow leans out on hover */
 .arrow { display: inline-block; transition: transform 250ms var(--ease-out); }
 a:hover .arrow, button:hover .arrow { transform: translate(2px, -2px); }
 a:hover .arrow--fwd { transform: translateX(4px); }
 a:hover .arrow--back { transform: translateX(-4px); }
+
+/* Once an opening has finished nothing of it stays behind: the settled page is the plain page.
+   Kept after every reveal rule so it always wins. */
+.js .is-done[data-reveal], .js .hero__mark.is-done {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  clip-path: none !important;
+  animation: none !important;
+}
+.js .card__media.is-done img { transform: none; transition: transform 0.9s var(--ease-out), filter 0.4s; }
 
 /* Page to page: the photo you clicked travels into the post's cover */
 @view-transition { navigation: auto; }
@@ -566,13 +576,17 @@ a:hover .arrow--back { transform: translateX(-4px); }
   .js [data-reveal],
   .js [data-reveal].is-shown,
   .js .hero__blurb, .js .hero__cols,
-  .js .grid .card:not([hidden]) {
+  .js .hero__mark .hero__logo,
+  .card.is-entering {
     animation: none !important;
     -webkit-mask-image: none;
     mask-image: none;
     clip-path: none;
   }
-  .js .card__media[data-reveal] img { transform: none; }
+  .js .card__media[data-reveal] img,
+  .card a:hover .card__media img,
+  .js .card a:hover .card__media.is-shown img,
+  .hero__feature:hover img { transform: none !important; }
   .arrow, .filters button::after { transition: none; }
   /* Keep the gentle crossfade between pages, drop the travelling photo */
   ::view-transition-group(*) { animation-duration: 0s; }

@@ -30,6 +30,12 @@ const fullTitle = title ? `${title} — ${SITE.name}` : SITE.name;
     <slot />
     <script>
       // Photos, the frieze and the footer wordmark open like light through a celosía as they reach the screen
+      // When an opening finishes, drop its mask so the settled page is exactly the plain page
+      document.addEventListener('animationend', (e) => {
+        const el = e.target as HTMLElement;
+        if (e.animationName === 'slats-open' || e.animationName === 'lay-down') el.classList.add('is-done');
+        if (e.animationName === 'rise-in') el.classList.remove('is-entering');
+      });
       const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (still || !('IntersectionObserver' in window)) {
