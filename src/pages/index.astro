@@ -32,7 +32,7 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
 
     {latest && (
       <a class="hero__feature" href={`${base}/posts/${latest.slug}/`}>
-        <figure class="hero__frame" style={!latestImg ? 'background:#3f6f5f' : undefined}>
+        <figure class="hero__frame" style={!latestImg ? 'background:#5c5c5c' : undefined}>
           {latestImg && <img src={latestImg} alt="" />}
         </figure>
         <p class="caps hero__caption">
@@ -46,7 +46,7 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
       <strong>{SITE.aboutTitle}</strong>
       <p>{SITE.about}</p>
     </div>
-    <Border class="frieze--hero" color="#a9472a" />
+    <Border class="frieze--hero" color="#111111" />
   </header>
 
   <main class="journal" id="journal">
