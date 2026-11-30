@@ -1,0 +1,21 @@
+name: Rebuild on Netlify
+
+# Asks Netlify to rebuild once a day so new Substack posts appear.
+# This only pings Netlify's build hook; the build itself (and the Substack fetch) runs on Netlify.
+# Setup: Netlify → Project configuration → Build & deploy → Build hooks → Add build hook,
+# then save the URL as a repository secret named NETLIFY_BUILD_HOOK.
+on:
+  schedule:
+    - cron: '23 11 * * *' # daily, 6:23 am in Panama
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Netlify build
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::notice::NETLIFY_BUILD_HOOK secret not set; skipping"; exit 0; fi
+          curl -fsS -X POST -d '{}' "$HOOK"
