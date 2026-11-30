@@ -95,7 +95,7 @@ function cleanHtml(html: string, postUrl: string): string {
     const m = url.match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/([A-Za-z0-9]+)/);
     el.replaceWith(
       m
-        ? `<div class="embed embed--spotify"><iframe src="https://open.spotify.com/embed/${m[1]}/${m[2]}" loading="lazy" allow="encrypted-media" title="${title}"></iframe></div>`
+        ? `<figure class="embed embed--spotify"><iframe src="https://open.spotify.com/embed/${m[1]}/${m[2]}" loading="lazy" allow="encrypted-media" title="${title || 'Spotify'}"></iframe><figcaption><a href="https://open.spotify.com/${m[1]}/${m[2]}">Escuchar en Spotify ↗</a></figcaption></figure>`
         : `<p><a href="${url}">${title} — ${subtitle}</a></p>`,
     );
   });
@@ -104,7 +104,7 @@ function cleanHtml(html: string, postUrl: string): string {
     const { videoId } = attrs(el);
     if (videoId)
       el.replaceWith(
-        `<div class="embed embed--video"><iframe src="https://www.youtube-nocookie.com/embed/${videoId}?rel=0" loading="lazy" allow="fullscreen" allowfullscreen title="YouTube"></iframe></div>`,
+        `<figure class="embed embed--video"><iframe src="https://www.youtube-nocookie.com/embed/${videoId}?rel=0" loading="lazy" allow="fullscreen" allowfullscreen title="Video de YouTube"></iframe><figcaption><a href="https://www.youtube.com/watch?v=${videoId}">Ver en YouTube ↗</a></figcaption></figure>`,
       );
   });
 
@@ -240,7 +240,8 @@ function assignSeries(posts: Post[]): Post[] {
     if (p.categories.length) return p;
     const prefix = prefixOf(p.title);
     if (prefix && (counts.get(prefix.toLowerCase()) ?? 0) >= 2) {
-      return { ...p, categories: [prefix.toLowerCase()], title: p.title.slice(prefix.length + 1).trim() };
+      const rest = p.title.slice(prefix.length + 1).trim();
+      return { ...p, categories: [prefix.toLowerCase()], title: rest.charAt(0).toLocaleUpperCase('es') + rest.slice(1) };
     }
     return { ...p, categories: [DEFAULT_CATEGORY] };
   });

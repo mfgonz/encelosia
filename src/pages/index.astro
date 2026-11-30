@@ -18,7 +18,7 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
   <header class="hero">
     <TopBar />
     <div class="hero__mark">
-      <Logo class="hero__logo" />
+      <h1 class="hero__h1"><Logo class="hero__logo" /></h1>
       <p class="hero__blurb caps">{SITE.blurb}</p>
     </div>
     <div class="cols caps hero__cols">
@@ -54,23 +54,22 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
       <p class="notice caps">Mostrando posts de ejemplo: no se pudo leer el feed de Substack al construir el sitio.</p>
     )}
     <div class="journal__head">
-      <div>
-        <p class="caps dot">Diario</p>
-        <h2 class="journal__title">Todas las entradas</h2>
-      </div>
+      <h2 class="journal__title">Todas las entradas</h2>
       <p class="journal__intro">Cada carta publicada en Substack, reunida en un solo lugar. Las nuevas entradas aparecen aquí automáticamente.</p>
     </div>
 
     {categories.length > 1 && (
-      <div class="filters" role="tablist">
-        <button class="is-active" data-filter="all">todo</button>
-        {categories.map((c) => <button data-filter={c}>{c}</button>)}
+      <div class="filters caps" role="group" aria-label="Filtrar por serie">
+        <button type="button" aria-pressed="true" data-filter="all">Todo</button>
+        {categories.map((c) => <button type="button" aria-pressed="false" data-filter={c}>{c}</button>)}
       </div>
+      <p class="visually-hidden" aria-live="polite" id="filter-status"></p>
     )}
 
     {posts.length ? (
       <div class="grid" id="grid">
-        {posts.map((post, i) => <PostCard post={post} index={i} />)}
+        <PostCard post={latest} index={0} featured />
+        {posts.slice(1).map((post, i) => <PostCard post={post} index={i} />)}
       </div>
     ) : (
       <div class="empty">
@@ -86,16 +85,45 @@ const latestImg = substackImage(latest?.cover ?? null, 1000);
   <script>
     const grid = document.getElementById('grid');
     const cards = grid ? [...grid.querySelectorAll<HTMLElement>('.card')] : [];
-    const layout = () => {
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filters button')];
+    const status = document.getElementById('filter-status');
+
+    // The newest post is already the hero feature, so the full list starts with the next one
+    const apply = (f: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+      cards.forEach((c) => {
+        c.hidden = f === 'all' ? c.dataset.featured === 'true' : !c.dataset.cats!.split('|').includes(f);
+      });
       cards.filter((c) => !c.hidden).forEach((c, i) => (c.dataset.slot = String(i % 10)));
+      if (status) {
+        const n = cards.filter((c) => c.dataset.featured === 'true' || !c.hidden).length;
+        status.textContent = f === 'all' ? '' : `${n} textos en ${f}`;
+      }
     };
-    document.querySelectorAll<HTMLButtonElement>('.filters button').forEach((btn) => {
+
+    // Remember the chosen series in the address, so it survives "back" and can be shared
+    const fromUrl = () => {
+      const f = new URLSearchParams(location.search).get('serie');
+      return f && buttons.some((b) => b.dataset.filter === f) ? f : 'all';
+    };
+    buttons.forEach((btn) =>
       btn.addEventListener('click', () => {
         const f = btn.dataset.filter!;
-        document.querySelectorAll('.filters button').forEach((b) => b.classList.toggle('is-active', b === btn));
-        cards.forEach((c) => (c.hidden = f !== 'all' && !c.dataset.cats!.split(' ').includes(f)));
-        layout();
-      });
-    });
+        const url = new URL(location.href);
+        f === 'all' ? url.searchParams.delete('serie') : url.searchParams.set('serie', f);
+        history.replaceState(null, '', url);
+        apply(f);
+      }),
+    );
+    apply(fromUrl());
+
+    // On touch screens there is no hover: photos take their colour as they pass the middle of the screen
+    if (matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => e.target.classList.toggle('is-inview', e.isIntersecting)),
+        { rootMargin: '-35% 0px -35% 0px' },
+      );
+      document.querySelectorAll('.card, .hero__feature').forEach((el) => io.observe(el));
+    }
   </script>
 </Base>
