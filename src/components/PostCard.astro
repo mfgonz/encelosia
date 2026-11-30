@@ -16,7 +16,7 @@ const tones = ['#d9d9d9', '#8c8c8c', '#e6e6e6', '#5c5c5c', '#b3b3b3', '#a3a3a3']
     <div class="card__meta">
       {post.categories[0] && <p class="card__cat caps">{post.categories[0]}</p>}
       <div class="card__row">
-        <h3 class="card__title caps">{post.title}</h3>
+        <h3 class="card__title">{post.title}</h3>
         <time class="card__date" datetime={post.date.toISOString()}>({formatDate(post.date)})</time>
       </div>
       <p class="card__excerpt">{post.excerpt} <span aria-hidden="true">→</span></p>
