@@ -3,7 +3,7 @@ name: Build & deploy
 # Rebuilds the site from the Substack feed on every push, every hour, and on demand.
 on:
   push:
-    branches: [main]
+    branches: [main, claude/nice-ride-vtmug5]
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
