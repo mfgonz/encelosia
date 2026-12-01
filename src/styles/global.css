@@ -1,5 +1,4 @@
 :root {
-  --orange: #ff9e0b;
   --ink: #111111;
   --paper: #ffffff;
   --muted: #6e6e6e;
@@ -27,8 +26,8 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-::selection { background: var(--orange); color: var(--ink); }
-.hero ::selection, .post-hero ::selection { background: var(--ink); color: var(--orange); }
+::selection { background: var(--ink); color: var(--paper); }
+.hero ::selection, .post-hero ::selection, .footer ::selection { background: var(--paper); color: var(--ink); }
 
 /* The poster's wide, all-caps grotesk */
 .caps {
@@ -85,8 +84,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- hero ---------- */
 .hero {
-  background: var(--orange);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   padding-bottom: clamp(20px, 2.5vw, 32px);
 }
 .hero__mark {
@@ -113,7 +112,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hero__frame {
   margin: 0;
   aspect-ratio: 3 / 4;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--paper);
   overflow: hidden;
 }
 .hero__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s cubic-bezier(.2,.7,.2,1); }
@@ -224,7 +223,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .card a:hover .card__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
 /* ---------- post page ---------- */
-.post-hero { background: var(--orange); padding-bottom: clamp(28px, 4vw, 44px); }
+.post-hero { background: var(--ink); color: var(--paper); padding-bottom: clamp(28px, 4vw, 44px); }
 .post-hero__inner {
   max-width: 1100px;
   margin: 0 auto;
@@ -270,7 +269,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .prose h1, .prose h2 { font-size: 30px; }
 .prose h3, .prose h4 { font-size: 24px; }
 .prose a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.prose a:hover { background: var(--orange); }
+.prose a:hover { background: var(--ink); color: var(--paper); }
 .prose blockquote {
   margin: 2em 0;
   padding: 0;
@@ -308,7 +307,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .post__nav a:hover { opacity: 0.6; }
 
 /* ---------- footer ---------- */
-.footer { background: var(--ink); color: var(--orange); padding: clamp(56px, 8vw, 100px) 0 24px; }
+.footer { background: var(--ink); color: var(--paper); padding: clamp(56px, 8vw, 100px) 0 24px; }
 .footer__sub { text-align: center; padding: 0 var(--gutter); margin-bottom: clamp(56px, 8vw, 100px); }
 .footer__sub .caps { margin: 0 0 16px; }
 .subscribe {
@@ -317,7 +316,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   gap: 0;
   max-width: 560px;
   margin: 0 auto;
-  border-bottom: 1px solid var(--orange);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
 }
 .subscribe input {
   flex: 1;
@@ -335,7 +334,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   flex: none;
   min-height: 44px;
   padding: 0 4px 0 20px;
-  color: var(--orange);
+  color: var(--paper);
   font-weight: 700;
   transition: opacity 0.2s;
 }
@@ -349,7 +348,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   text-wrap: pretty;
 }
 .footer__legal a { text-decoration: underline; text-underline-offset: 2px; }
-.footer__legal a:hover { color: var(--orange); }
+.footer__legal a:hover { color: var(--paper); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .footer__logo { display: block; width: calc(100% - 2 * var(--gutter)); height: auto; margin: clamp(28px, 4vw, 48px) var(--gutter) 0; }
 .footer__copy { margin: 18px var(--gutter) 0; font-size: 11px; opacity: 0.8; }
@@ -421,17 +420,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   letter-spacing: 0.02em;
   color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--orange);
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 1px;
   text-underline-offset: 5px;
 }
 .prose .link-button a { display: inline-block; padding: 12px 0; }
 .prose .embed figcaption a { display: inline-block; padding: 8px 0; }
-.prose .embed figcaption a:hover, .prose .link-button a:hover { background: none; text-decoration-color: var(--ink); }
+.prose .embed figcaption a:hover, .prose .link-button a:hover { background: none; color: var(--ink); text-decoration-thickness: 2px; }
 .prose .mention { font-weight: 600; }
 .prose .image2-inset img { margin: 0 auto; }
 
-/* ---------- black & white photography; orange is the only colour ---------- */
+/* ---------- black & white photography: the site has no colour of its own ---------- */
 .card__media img,
 .hero__frame img,
 .post__cover img,
@@ -461,7 +460,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .empty__title { margin: 0; font-family: var(--serif); font-size: clamp(30px, 3.6vw, 48px); line-height: 1.1; letter-spacing: -0.015em; }
 .empty__text { margin: 14px 0 28px; font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--muted); }
-.empty__link { display: inline-block; padding: 12px 20px; background: var(--orange); font-weight: 700; transition: opacity 0.2s; }
+.empty__link { display: inline-block; padding: 12px 20px; background: var(--ink); color: var(--paper); font-weight: 700; transition: opacity 0.2s; }
 .empty__link:hover { opacity: 0.75; }
 
 /* ---------- motion ----------

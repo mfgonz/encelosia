@@ -15,7 +15,7 @@ const fullTitle = title ? `${title} — ${SITE.name}` : SITE.name;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {image && <meta property="og:image" content={image} />}
-    <meta name="theme-color" content="#ff9e0b" />
+    <meta name="theme-color" content="#111111" />
     <!-- Motion runs only when scripts do; without them everything is simply shown -->
     <script is:inline>document.documentElement.classList.add('js');</script>
     <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} type="image/svg+xml" />

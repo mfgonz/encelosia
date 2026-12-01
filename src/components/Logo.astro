@@ -1,12 +1,19 @@
 ---
-// Wordmark. To use the real logo, drop an SVG at public/logo.svg and it will be used instead.
+// Wordmark. The real logo lives in public/logo.svg (from CELOSIA_logo.ai) and is
+// inlined so it takes the colour of the text around it (fill="currentColor").
+// If that file is missing, a typeset Anton fallback is drawn instead.
 import fs from 'node:fs';
-const hasSvg = fs.existsSync('public/logo.svg');
 const { class: cls = '', label = 'Celosía' } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const file = 'public/logo.svg';
+const svg = fs.existsSync(file)
+  ? fs
+      .readFileSync(file, 'utf8')
+      .replace(/<\?xml[^>]*>\s*/, '')
+      .replace('<svg ', `<svg class="logo ${cls}" role="img" aria-label="${label}" `)
+  : null;
 ---
-{hasSvg ? (
-  <img class={`logo ${cls}`} src={`${base}/logo.svg`} alt={label} />
+{svg ? (
+  <Fragment set:html={svg} />
 ) : (
   <svg class={`logo ${cls}`} viewBox="0 0 1000 330" overflow="visible" role="img" aria-label={label}>
     <text

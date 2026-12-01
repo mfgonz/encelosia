@@ -18,8 +18,8 @@ Habla en español con la dueña del sitio. Explica los cambios en palabras simpl
 | --- | --- |
 | Textos del hero, las 3 columnas, "Sobre Celosía" | `src/config.ts` |
 | Desde qué fecha se muestran posts | `SHOW_POSTS_AFTER` en `src/config.ts` (`null` = mostrar todos) |
-| Colores, tipografías, tamaños, cuadrícula | `src/styles/global.css` (variables al inicio: `--orange`, `--ink`, `--paper`, `--serif`, `--sans`) |
-| Logo CELOSÍA | `src/components/Logo.astro`. Si se pone un SVG en `public/logo.svg`, se usa ese automáticamente (usar `fill="currentColor"`). |
+| Colores, tipografías, tamaños, cuadrícula | `src/styles/global.css` (variables al inicio: `--ink`, `--paper`, `--serif`, `--sans`) |
+| Logo CELOSÍA | `public/logo.svg` (sacado de `CELOSIA_logo.ai`, con `fill="currentColor"`). `src/components/Logo.astro` lo inserta en la página para que tome el color del texto. |
 | Cenefa de espirales | `src/lib/border.ts` (dibujo) y `src/components/Border.astro`. Aparece al final del hero y al final de cada post. |
 | Página de inicio | `src/pages/index.astro` |
 | Página de cada post | `src/pages/posts/[slug].astro` |
@@ -28,9 +28,10 @@ Habla en español con la dueña del sitio. Explica los cambios en palabras simpl
 
 ## Reglas de diseño (no romper)
 
-- El **naranja** (`#ff9e0b`) es el único color. Todo lo demás es blanco y negro; las fotos se ven en escala de grises y muestran su color al pasar el cursor.
-- Tipografías: **Source Serif 4** para titulares y lectura, **Archivo** ancha en mayúsculas para etiquetas y datos, **Anton** solo para el logo.
+- El sitio es **solo blanco y negro** (negro `#111111`, blanco `#ffffff`), sin color propio. El póster, la portada de cada post y el pie van en negro con letra blanca. Las fotos se ven en escala de grises y muestran su color al pasar el cursor (en el celular, al pasar por el centro de la pantalla).
+- Tipografías: **Source Serif 4** para titulares y lectura, **Archivo** ancha en mayúsculas para etiquetas y datos. El logo es el dibujo de `public/logo.svg`, no una tipografía.
 - El hero imita un póster: logo enorme, texto pequeño debajo, tres columnas, foto enmarcada del último post, "Sobre Celosía", cenefa.
+- Animaciones: una sola idea, la celosía. Las cosas aparecen abriéndose por franjas horizontales (logo al cargar, fotos al llegar a ellas) y la cenefa se tiende de izquierda a derecha. Siempre respetar "reducir movimiento" del sistema.
 - Probar siempre en móvil (390 px de ancho) además de escritorio. No debe haber scroll horizontal.
 
 ## Tareas comunes

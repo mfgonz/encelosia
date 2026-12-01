@@ -39,7 +39,8 @@ Una sola voz, escrita desde Panamá, que cruza ensayo personal, cultura (música
 - Nombre: **Celosía** (con tilde), logo en mayúsculas CELOSÍA.
 - Idioma: **solo español** en la interfaz, aunque algunos posts tengan títulos en inglés.
 - **Sin botones de redes, sin anuncios, sin ventanas emergentes.**
-- Reglas visuales ya fijadas por la dueña (detalle en `CLAUDE.md`): el naranja `#ff9e0b` es el único color, todo lo demás blanco y negro; fotos en escala de grises con color al pasar el cursor; Source Serif 4, Archivo ancha en mayúsculas y Anton solo para el logo; hero tipo póster con cenefa de espirales.
+- Logo oficial: `public/logo.svg` (de `CELOSIA_logo.ai`), usado como nombre y título del sitio.
+- Reglas visuales fijadas por la dueña (detalle en `CLAUDE.md`): sitio solo en blanco y negro, editorial, sin color propio (antes era naranja; cambiado en dic 2026); fotos en escala de grises con color al pasar el cursor; Source Serif 4 y Archivo ancha en mayúsculas; hero tipo póster con cenefa de espirales.
 
 ## Evidence on Hand
 
