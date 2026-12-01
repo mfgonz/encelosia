@@ -7,7 +7,7 @@ export const SUBSTACK_URL = (
 
 // Only posts published AFTER this moment appear on the site. Older Substack posts stay on
 // Substack but are hidden here. Set to null to show everything.
-export const SHOW_POSTS_AFTER: string | null = '2026-11-01T17:22:45Z';
+export const SHOW_POSTS_AFTER: string | null = null;
 
 export const SITE = {
   name: 'Celosía',

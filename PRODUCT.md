@@ -24,7 +24,7 @@ Una sola voz, escrita desde Panamá, que cruza ensayo personal, cultura (música
 
 - La autora escribe y publica solo en Substack. Nadie copia posts a mano: el sitio lee el feed RSS en cada build (Astro, estático, Netlify, rebuild diario).
 - Ritmo: un ensayo cada dos miércoles, más series con prefijo en el título (`Dominical: …`, `Ahora Mismo: …`) que se convierten en categorías; el resto son *ensayos*.
-- Solo aparecen posts publicados después de `SHOW_POSTS_AFTER` (`src/config.ts`); es intencional.
+- `SHOW_POSTS_AFTER` (`src/config.ts`) puede ocultar posts anteriores a una fecha; desde dic 2026 está en `null` y se muestran todos.
 - Los posts incluyen fotos, galerías, Spotify y YouTube que el sitio rehace a partir del HTML de Substack.
 
 ## Capabilities and Constraints
